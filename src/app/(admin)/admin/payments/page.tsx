@@ -5,23 +5,20 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { StatCard } from "@/components/ui/StatCard";
 import { MOCK_TRANSACTIONS } from "@/lib/mock-data";
 import {
-  DollarSign,
   Search,
-  Filter,
   TrendingUp,
-  ArrowUpRight,
   Clock,
   CheckCircle2,
   AlertTriangle,
 } from "lucide-react";
-import { cn, formatNumberAr, formatCurrency } from "@/lib/utils";
+import { formatNumberAr, formatCurrency } from "@/lib/utils";
 
 export default function Payments() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState("الكل");
   const [filterStatus, setFilterStatus] = useState("الكل");
 
-  let filteredTransactions = MOCK_TRANSACTIONS.filter((tx) => {
+  const filteredTransactions = MOCK_TRANSACTIONS.filter((tx) => {
     const matchesSearch =
       tx.studentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       tx.id.toLowerCase().includes(searchTerm.toLowerCase());

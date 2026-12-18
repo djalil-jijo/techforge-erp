@@ -8,7 +8,6 @@ import {
   Truck,
   XCircle,
   Search,
-  Eye,
   ChevronDown,
   ShoppingBag,
   Phone,

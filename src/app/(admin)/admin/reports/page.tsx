@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { FileText, Search, ShieldCheck } from "lucide-react";
+import { FileText, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface TeacherReport {

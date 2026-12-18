@@ -1,6 +1,7 @@
 import React from "react";
 import { Sidebar } from "@/components/ui/Sidebar";
 import { Topbar } from "@/components/ui/Topbar";
+import { TechForgeCopilot } from "@/components/ai/TechForgeCopilot";
 
 export default function AdminLayout({
   children,
@@ -22,6 +23,7 @@ export default function AdminLayout({
           {children}
         </main>
       </div>
+      <TechForgeCopilot />
     </div>
   );
 }

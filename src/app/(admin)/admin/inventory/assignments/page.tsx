@@ -9,17 +9,14 @@ import {
   Assignment,
 } from "@/lib/mock-data";
 import {
-  Cpu,
-  ArrowRightLeft,
   CheckCircle2,
   AlertTriangle,
   Plus,
   X,
   UserCheck,
   Calendar,
-  Clock,
 } from "lucide-react";
-import { cn, getDaysRemaining, isOverdue } from "@/lib/utils";
+import { getDaysRemaining, isOverdue } from "@/lib/utils";
 
 export default function CustodyAssignments() {
   const [assignments, setAssignments] = useState<Assignment[]>(MOCK_ASSIGNMENTS);

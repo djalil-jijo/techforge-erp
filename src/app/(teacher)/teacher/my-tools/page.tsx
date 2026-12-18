@@ -2,8 +2,7 @@
 
 import React, { useState } from "react";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { StatCard } from "@/components/ui/StatCard";
-import { Cpu, AlertTriangle, CheckSquare, Settings } from "lucide-react";
+import { Cpu } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface CustodyItem {

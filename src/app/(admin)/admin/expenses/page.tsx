@@ -37,16 +37,6 @@ export default function Expenses() {
   const totalSpent = MOCK_EXPENSES.filter(e => e.status === "تم الدفع").reduce((sum, e) => sum + e.amount, 0);
   const pendingSpent = MOCK_EXPENSES.filter(e => e.status === "معلق").reduce((sum, e) => sum + e.amount, 0);
 
-  const getCategoryEnglishVal = (cat: string) => {
-    switch (cat) {
-      case "أجهزة وقطع غيار": return "Hardware";
-      case "خيوط الطباعة": return "Filament";
-      case "أدوات ومعدات": return "Tools";
-      case "صيانة ومرافق": return "Utilities";
-      default: return cat;
-    }
-  };
-
   return (
     <div className="space-y-8 text-right">
       {/* Title */}

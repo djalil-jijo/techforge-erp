@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useSyncExternalStore } from "react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { MOCK_REVENUE } from "@/lib/mock-data";
 
-export function RevenueChart() {
-  const [mounted, setMounted] = useState(false);
+const emptySubscribe = () => () => {};
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+export function RevenueChart() {
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   if (!mounted) {
     return (
@@ -54,7 +56,7 @@ export function RevenueChart() {
               borderRadius: "12px",
               color: "#f4f4f7",
             }}
-            formatter={(value: any) => [`${value.toLocaleString()} DZD`, "Revenue"]}
+            formatter={(value) => [`${Number(value ?? 0).toLocaleString()} DZD`, "Revenue"]}
           />
           <Area
             type="monotone"

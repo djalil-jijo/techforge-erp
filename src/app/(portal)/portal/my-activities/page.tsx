@@ -2,7 +2,7 @@
 
 import React from "react";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { Trophy, Cpu, Users, Star } from "lucide-react";
+import { Trophy, Cpu, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const MY_COMPETITIONS = [

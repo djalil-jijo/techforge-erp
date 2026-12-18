@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { StatCard } from "@/components/ui/StatCard";
-import { CheckCircle2, XCircle, Clock, Users, ShieldCheck } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type AttendanceStatus = "present" | "absent" | "late" | "unset";
@@ -28,7 +28,7 @@ const INITIAL_STUDENTS: AttendanceRecord[] = [
 export default function AttendanceRegister() {
   const [students, setStudents] = useState<AttendanceRecord[]>(INITIAL_STUDENTS);
   const [submitted, setSubmitted] = useState(false);
-  const [sessionInfo, setSessionInfo] = useState({ subject: "مختبر المشغلات الخطية", date: new Date().toISOString().split("T")[0] });
+  const [sessionInfo] = useState({ subject: "مختبر المشغلات الخطية", date: new Date().toISOString().split("T")[0] });
 
   const setStatus = (id: string, status: AttendanceStatus) => {
     setStudents(prev => prev.map(s => s.id === id ? { ...s, status } : s));

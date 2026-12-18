@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Topbar } from "@/components/ui/Topbar";
+import { TechForgeCopilot } from "@/components/ai/TechForgeCopilot";
 import {
   LayoutDashboard,
   Cpu,
@@ -140,6 +141,7 @@ export default function TeacherLayout({
           {children}
         </main>
       </div>
+      <TechForgeCopilot />
     </div>
   );
 }

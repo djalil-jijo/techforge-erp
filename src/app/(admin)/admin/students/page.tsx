@@ -3,19 +3,16 @@
 import React, { useState } from "react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { StatCard } from "@/components/ui/StatCard";
-import { MOCK_STUDENTS, MOCK_ASSIGNMENTS } from "@/lib/mock-data";
+import { MOCK_STUDENTS } from "@/lib/mock-data";
 import {
   Users,
   Search,
-  Filter,
   Plus,
   Edit2,
   Trash2,
-  Award,
   TrendingUp,
   AlertCircle,
 } from "lucide-react";
-import { cn, formatNumberAr } from "@/lib/utils";
 
 export default function Students() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -23,7 +20,7 @@ export default function Students() {
   const [filterStatus, setFilterStatus] = useState("الكل");
 
   // Filter Students
-  let filteredStudents = MOCK_STUDENTS.filter((student) => {
+  const filteredStudents = MOCK_STUDENTS.filter((student) => {
     const matchesSearch =
       student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       student.email.toLowerCase().includes(searchTerm.toLowerCase()) ||

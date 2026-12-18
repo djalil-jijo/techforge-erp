@@ -206,7 +206,7 @@ export default function AdminShopPage() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((product, idx) => (
+              {filtered.map((product) => (
                 <tr
                   key={product.id}
                   className={cn(

@@ -17,7 +17,15 @@ import {
 import { cn } from "@/lib/utils";
 
 export default function Home() {
-  const cards = [
+  const cards: Array<{
+    title: string;
+    desc: string;
+    icon: typeof LayoutDashboard;
+    path: string;
+    color: "cyan" | "amber" | "emerald" | "purple" | "red" | "pink" | "none";
+    textColor: string;
+    glowClass: string;
+  }> = [
     {
       title: "لوحة الإشراف الإداري",
       desc: "إدارة البيانات الأساسية، الفواتير، تدقيق تقارير الحصص، ومراقبة تيسير المخزون التكنولوجي للمركز.",
@@ -188,7 +196,7 @@ export default function Home() {
               return (
                 <Link key={card.path} href={card.path}>
                   <GlassCard
-                    glowColor={card.color as any}
+                    glowColor={card.color}
                     className={cn(
                       "p-8 h-full transition-all duration-300 group cursor-pointer",
                       card.glowClass

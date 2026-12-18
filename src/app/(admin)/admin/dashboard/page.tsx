@@ -9,7 +9,6 @@ import {
   EquipmentUsageChart,
 } from "@/components/dashboard/Charts";
 import {
-  TrendingUp,
   Users,
   Boxes,
   AlertTriangle,

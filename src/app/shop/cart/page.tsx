@@ -10,13 +10,11 @@ import {
   Plus,
   ArrowLeft,
   ArrowRight,
-  Package,
   ShoppingBag,
 } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/shopData";
-import { cn } from "@/lib/utils";
 
 export default function CartPage() {
   const { items, updateQuantity, removeFromCart, totalItems, totalPrice, clearCart } = useCart();

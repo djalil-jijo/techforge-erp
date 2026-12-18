@@ -16,7 +16,6 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { MONTHS_AR } from "@/lib/constants";
 
 // 📊 بيانات الإيرادات الشهرية | Monthly Revenue Data
 const revenueData = [

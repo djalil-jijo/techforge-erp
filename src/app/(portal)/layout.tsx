@@ -12,7 +12,9 @@ import {
   Trophy,
   ChevronLeft,
   ChevronRight,
+  ShieldCheck,
 } from "lucide-react";
+import { TechForgeCopilot } from "@/components/ai/TechForgeCopilot";
 
 export default function PortalLayout({
   children,
@@ -28,6 +30,7 @@ export default function PortalLayout({
     { name: "كشف النقاط والشهادات", icon: ScrollText, path: "/portal/report-cards", activeColor: "text-emerald-glow border-emerald-glow/45 bg-emerald-glow/5", color: "hover:text-emerald-glow hover:border-emerald-glow/30" },
     { name: "المستحقات المالية", icon: Wallet, path: "/portal/fees", activeColor: "text-laser-amber border-laser-amber/45 bg-laser-amber/5", color: "hover:text-laser-amber hover:border-laser-amber/30" },
     { name: "أنشطتي ومشاريعي", icon: Trophy, path: "/portal/my-activities", activeColor: "text-neon-red border-neon-red/45 bg-neon-red/5", color: "hover:text-neon-red hover:border-neon-red/30" },
+    { name: "الجواز التقني والشارات", icon: ShieldCheck, path: "/portal/passport", activeColor: "text-cyber-cyan border-cyber-cyan/45 bg-cyber-cyan/5", color: "hover:text-cyber-cyan hover:border-cyber-cyan/30" },
   ];
 
   return (
@@ -117,6 +120,7 @@ export default function PortalLayout({
           {children}
         </main>
       </div>
+      <TechForgeCopilot />
     </div>
   );
 }

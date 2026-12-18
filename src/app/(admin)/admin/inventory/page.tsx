@@ -3,24 +3,17 @@
 import React, { useState } from "react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { StatCard } from "@/components/ui/StatCard";
-import {
-  MOCK_INVENTORY,
-  MOCK_ASSIGNMENTS,
-  Assignment,
-} from "@/lib/mock-data";
+import { MOCK_INVENTORY } from "@/lib/mock-data";
 import {
   Boxes,
   Search,
-  Filter,
   Plus,
   Edit2,
   Trash2,
-  ArrowRightLeft,
   AlertTriangle,
-  CheckCircle2,
   Package,
 } from "lucide-react";
-import { cn, calculateAvailabilityPercentage } from "@/lib/utils";
+import { calculateAvailabilityPercentage } from "@/lib/utils";
 
 export default function Inventory() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -34,7 +27,7 @@ export default function Inventory() {
   ];
 
   // تصفية المعدات | Filter Equipment
-  let filteredInventory = MOCK_INVENTORY.filter((item) => {
+  const filteredInventory = MOCK_INVENTORY.filter((item) => {
     const matchesSearch = item.name
       .toLowerCase()
       .includes(searchTerm.toLowerCase());

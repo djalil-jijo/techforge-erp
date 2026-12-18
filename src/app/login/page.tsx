@@ -4,23 +4,75 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { ShieldCheck, Mail, Lock, LogIn, ArrowLeft } from "lucide-react";
+import {
+  Mail,
+  Lock,
+  LogIn,
+  ArrowLeft,
+  AlertCircle,
+  Eye,
+  EyeOff,
+  Loader2,
+  CheckCircle2,
+  KeyRound,
+} from "lucide-react";
 
 export default function Login() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"admin" | "teacher" | "portal">("admin");
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleLogin = (e: React.FormEvent) => {
+  // Forgot password state
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetSent, setResetSent] = useState(false);
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (role === "admin") {
-      router.push("/admin/dashboard");
-    } else if (role === "teacher") {
-      router.push("/teacher/dashboard");
-    } else {
-      router.push("/portal/dashboard");
+    setError("");
+    setIsSubmitting(true);
+
+    const normalizedEmail = email.trim().toLowerCase();
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: normalizedEmail, password }),
+      });
+
+      const data = (await response.json()) as {
+        error?: string;
+        redirectTo?: string;
+      };
+
+      if (!response.ok || !data.redirectTo) {
+        setError(data.error || "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      if (rememberMe) {
+        localStorage.setItem("techforge_remembered_email", normalizedEmail);
+      } else {
+        localStorage.removeItem("techforge_remembered_email");
+      }
+
+      router.push(data.redirectTo);
+      router.refresh();
+    } catch {
+      setError("تعذر الاتصال بالخادم، يرجى المحاولة مجدداً.");
+      setIsSubmitting(false);
     }
+  };
+
+  const handleForgotPassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetEmail.trim()) return;
+    setResetSent(true);
   };
 
   return (
@@ -36,86 +88,199 @@ export default function Login() {
           </div>
           <span className="font-extrabold text-white font-sans tracking-wide">TECHFORGE</span>
         </Link>
-        <h2 className="text-2xl font-extrabold text-white tracking-tight">نظام المصادقة والدخول الآمن</h2>
-        <p className="text-gray-400 text-xs font-mono">بوابة الوصول الموحدة لنظام التسيير</p>
+        <h2 className="text-2xl font-extrabold text-white tracking-tight">
+          {showForgotPassword ? "استعادة كلمة المرور" : "نظام المصادقة والدخول الآمن"}
+        </h2>
+        <p className="text-gray-400 text-xs font-mono">
+          {showForgotPassword
+            ? "أدخل بريدك الإلكتروني لإرسال رابط إعادة التعيين"
+            : "بوابة الوصول الموحدة لنظام التسيير"}
+        </p>
       </div>
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md z-10">
         <GlassCard glowColor="cyan" className="p-8">
-          <form onSubmit={handleLogin} className="space-y-5 text-xs text-right">
-            {/* Role Switcher */}
-            <div>
-              <label className="block text-gray-400 font-semibold mb-2">نطاق صلاحيات الدخول</label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: "admin", name: "إدارة الجمعية" },
-                  { id: "teacher", name: "الأساتذة" },
-                  { id: "portal", name: "بوابة الطلاب" },
-                ].map((r) => (
+          {showForgotPassword ? (
+            <div className="space-y-5 text-xs text-right">
+              {resetSent ? (
+                <div className="space-y-4 text-center py-2">
+                  <div className="w-12 h-12 rounded-full bg-emerald-glow/10 border border-emerald-glow/30 flex items-center justify-center mx-auto">
+                    <CheckCircle2 className="w-6 h-6 text-emerald-glow" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="text-sm font-bold text-white">تم إرسال رابط الاستعادة</h3>
+                    <p className="text-gray-400 leading-relaxed">
+                      إذا كان البريد الإلكتروني{" "}
+                      <span className="font-mono text-cyber-cyan" dir="ltr">{resetEmail}</span>{" "}
+                      مسجلاً لدينا، فستصلك رسالة تحتوي على تعليمات إعادة تعيين كلمة المرور.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleForgotPassword} className="space-y-5">
+                  <div>
+                    <label htmlFor="reset-email" className="block text-gray-400 font-semibold mb-1.5 text-right">
+                      البريد الإلكتروني المسجل
+                    </label>
+                    <div className="flex items-center gap-2.5 bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 focus-within:border-cyber-cyan transition-colors" dir="ltr">
+                      <Mail className="w-4 h-4 text-gray-500 shrink-0" />
+                      <input
+                        id="reset-email"
+                        type="email"
+                        dir="ltr"
+                        autoComplete="email"
+                        value={resetEmail}
+                        onChange={(e) => setResetEmail(e.target.value)}
+                        placeholder="name@techforge.dz"
+                        className="w-full bg-transparent border-0 py-2.5 px-0 text-gray-300 focus:outline-none focus:ring-0 text-left"
+                        required
+                      />
+                    </div>
+                  </div>
                   <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => setRole(r.id as any)}
-                    className={cn(
-                      "py-2 rounded-xl border text-center font-bold transition-all cursor-pointer",
-                      role === r.id
-                        ? "bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan"
-                        : "bg-obsidian-950 border-obsidian-850 text-gray-500 hover:border-obsidian-800"
-                    )}
+                    type="submit"
+                    className="w-full bg-cyber-cyan text-obsidian-950 font-bold p-3 rounded-xl hover:bg-cyber-cyan/90 transition-colors shadow-lg flex items-center justify-center gap-2 cursor-pointer text-xs"
                   >
-                    {r.name}
+                    <KeyRound className="w-4 h-4" />
+                    إرسال رابط الاستعادة
                   </button>
-                ))}
-              </div>
-            </div>
+                </form>
+              )}
 
-            {/* Email */}
-            <div>
-              <label className="block text-gray-400 font-semibold mb-1 text-right">البريد الإلكتروني المهني</label>
-              <div className="relative">
-                <Mail className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@techforge.dz"
-                  className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl py-2.5 pr-10 pl-4 text-gray-300 focus:outline-none focus:border-cyber-cyan text-right"
-                  required
-                />
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowForgotPassword(false);
+                  setResetSent(false);
+                  setResetEmail("");
+                }}
+                className="w-full text-center text-gray-400 hover:text-cyber-cyan transition-colors text-xs cursor-pointer pt-1"
+              >
+                العودة إلى تسجيل الدخول
+              </button>
             </div>
+          ) : (
+            <form onSubmit={handleLogin} className="space-y-5 text-xs text-right">
+              {error && (
+                <div className="flex items-center gap-2 rounded-xl border border-neon-red/40 bg-neon-red/10 px-3.5 py-2.5 text-neon-red">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
 
-            {/* Password */}
-            <div>
-              <label className="block text-gray-400 font-semibold mb-1 text-right">كلمة المرور السرية</label>
-              <div className="relative">
-                <Lock className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl py-2.5 pr-10 pl-4 text-gray-300 focus:outline-none focus:border-cyber-cyan text-right"
-                  required
-                />
+              {/* Email */}
+              <div>
+                <label htmlFor="login-email" className="block text-gray-400 font-semibold mb-1.5 text-right">
+                  البريد الإلكتروني المهني
+                </label>
+                <div className="flex items-center gap-2.5 bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 focus-within:border-cyber-cyan transition-colors" dir="ltr">
+                  <Mail className="w-4 h-4 text-gray-500 shrink-0" />
+                  <input
+                    id="login-email"
+                    type="email"
+                    dir="ltr"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (error) setError("");
+                    }}
+                    placeholder="name@techforge.dz"
+                    className="w-full bg-transparent border-0 py-2.5 px-0 text-gray-300 focus:outline-none focus:ring-0 text-left"
+                    required
+                  />
+                </div>
               </div>
-            </div>
 
-            {/* Sign in button */}
-            <button
-              type="submit"
-              className="w-full bg-cyber-cyan text-obsidian-950 font-bold p-3 rounded-xl hover:bg-cyber-cyan/90 transition-colors shadow-lg flex items-center justify-center gap-2 cursor-pointer text-xs"
+              {/* Password */}
+              <div>
+                <label htmlFor="login-password" className="block text-gray-400 font-semibold mb-1.5 text-right">
+                  كلمة المرور السرية
+                </label>
+                <div className="flex items-center gap-2.5 bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 focus-within:border-cyber-cyan transition-colors" dir="ltr">
+                  <Lock className="w-4 h-4 text-gray-500 shrink-0" />
+                  <input
+                    id="login-password"
+                    type={showPassword ? "text" : "password"}
+                    dir="ltr"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (error) setError("");
+                    }}
+                    placeholder="••••••••"
+                    className="w-full bg-transparent border-0 py-2.5 px-0 text-gray-300 focus:outline-none focus:ring-0 text-left"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                    className="text-gray-500 hover:text-gray-300 transition-colors cursor-pointer shrink-0"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Remember me & Forgot password */}
+              <div className="flex items-center justify-between text-[11px]">
+                <label className="inline-flex items-center gap-2 text-gray-400 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="w-3.5 h-3.5 rounded border-obsidian-700 bg-obsidian-950 accent-cyber-cyan cursor-pointer"
+                  />
+                  <span>تذكرني</span>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowForgotPassword(true);
+                    setResetEmail(email);
+                    setError("");
+                  }}
+                  className="text-cyber-cyan/90 hover:text-cyber-cyan transition-colors cursor-pointer"
+                >
+                  نسيت كلمة المرور؟
+                </button>
+              </div>
+
+              {/* Sign in button */}
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full bg-cyber-cyan text-obsidian-950 font-bold p-3 rounded-xl hover:bg-cyber-cyan/90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-lg flex items-center justify-center gap-2 cursor-pointer text-xs"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    جاري التحقق...
+                  </>
+                ) : (
+                  <>
+                    <LogIn className="w-4 h-4" />
+                    تأكيد الدخول
+                  </>
+                )}
+              </button>
+            </form>
+          )}
+
+          {/* Footer Links */}
+          <div className="mt-6 pt-4 border-t border-obsidian-800/70 flex items-center justify-between text-xs">
+            <Link
+              href="/register"
+              className="text-cyber-cyan hover:text-cyber-cyan/80 font-semibold transition-colors"
             >
-              <LogIn className="w-4 h-4" />
-              تأكيد الدخول
-            </button>
-          </form>
-
-          {/* Footer Back Link */}
-          <div className="mt-6 pt-4 border-t border-obsidian-850 text-center">
+              إنشاء حساب جديد
+            </Link>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-gray-500 hover:text-white transition-colors text-xs"
+              className="inline-flex items-center gap-1.5 text-gray-500 hover:text-white transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               الرجوع للرئيسية
@@ -125,9 +290,4 @@ export default function Login() {
       </div>
     </div>
   );
-}
-
-// Simple cn helper copy to make it standalone if needed
-function cn(...classes: any[]) {
-  return classes.filter(Boolean).join(" ");
 }

@@ -3,8 +3,10 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { Hammer, Layers, Upload, ArrowLeft, ShieldCheck, HelpCircle } from "lucide-react";
+import { Layers, Upload, ArrowLeft, ShieldCheck, HelpCircle, Box } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { StlViewer } from "@/components/fablab/StlViewer";
+import { createDemoRobotBracket, parseStlBuffer, StlAnalysis } from "@/lib/stl-parser";
 
 export default function OrderService() {
   const [service, setService] = useState<"3dp" | "cnc" | "laser">("3dp");
@@ -14,6 +16,11 @@ export default function OrderService() {
   const [weight, setWeight] = useState(150); // grams
   const [dimensions, setDimensions] = useState({ x: 100, y: 100, z: 50 }); // mm
   const [fileName, setFileName] = useState("");
+  const [stlAnalysis, setStlAnalysis] = useState<StlAnalysis | null>(null);
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedOrderId, setSubmittedOrderId] = useState("");
 
   const calculateEstimate = () => {
     let rate = 10; // rate per gram or minute
@@ -26,10 +33,28 @@ export default function OrderService() {
     return Math.round((base + (infill / 10) * 100) * qty);
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setFileName(e.target.files[0].name);
+      const file = e.target.files[0];
+      setFileName(file.name);
+      if (file.name.toLowerCase().endsWith(".stl")) {
+        const buffer = await file.arrayBuffer();
+        const analysis = parseStlBuffer(buffer, infill);
+        if (analysis.triangleCount > 0) {
+          setStlAnalysis(analysis);
+          setDimensions(analysis.dimensions);
+          setWeight(analysis.estimatedWeightGrams);
+        }
+      }
     }
+  };
+
+  const handleLoadDemoModel = () => {
+    const demo = createDemoRobotBracket(infill);
+    setFileName("robot_sensor_bracket_demo.stl");
+    setStlAnalysis(demo);
+    setDimensions(demo.dimensions);
+    setWeight(demo.estimatedWeightGrams);
   };
 
   return (
@@ -79,13 +104,13 @@ export default function OrderService() {
               <label className="block text-gray-400 font-semibold mb-2">1. اختر وحدة التصنيع الرقمي</label>
               <div className="grid grid-cols-3 gap-4">
                 {[
-                  { id: "3dp", name: "طباعة 3D", desc: "تقنية FDM / SLA" },
-                  { id: "cnc", name: "حفر CNC", desc: "تشكيل عالي الدقة" },
-                  { id: "laser", name: "قص بالليزر", desc: "قص الخشب والأكريليك" },
+                  { id: "3dp" as const, name: "طباعة 3D", desc: "تقنية FDM / SLA" },
+                  { id: "cnc" as const, name: "حفر CNC", desc: "تشكيل عالي الدقة" },
+                  { id: "laser" as const, name: "قص بالليزر", desc: "قص الخشب والأكريليك" },
                 ].map((item) => (
                   <button
                     key={item.id}
-                    onClick={() => setService(item.id as any)}
+                    onClick={() => setService(item.id)}
                     className={cn(
                       "p-3 rounded-xl border text-right cursor-pointer transition-all flex flex-col justify-between h-20",
                       service === item.id
@@ -193,8 +218,18 @@ export default function OrderService() {
             </div>
 
             {/* File upload section */}
-            <div className="space-y-2 text-xs">
-              <label className="block text-gray-400 font-semibold">رفع ملف التصميم الهندسي CAD (صيغة STL, DXF أو STEP)</label>
+            <div className="space-y-3 text-xs">
+              <div className="flex items-center justify-between">
+                <label className="block text-gray-400 font-semibold">رفع ملف التصميم الهندسي CAD (صيغة STL, DXF أو STEP)</label>
+                <button
+                  type="button"
+                  onClick={handleLoadDemoModel}
+                  className="inline-flex items-center gap-1.5 text-[11px] text-cyber-cyan hover:underline cursor-pointer"
+                >
+                  <Box className="w-3.5 h-3.5" />
+                  تحميل نموذج 3D تجريبي
+                </button>
+              </div>
               <div className="border border-dashed border-obsidian-800 rounded-2xl p-6 text-center hover:border-laser-amber/40 transition-all bg-obsidian-950/50 relative cursor-pointer">
                 <input
                   type="file"
@@ -208,6 +243,24 @@ export default function OrderService() {
                 </span>
                 <span className="text-[10px] text-gray-600 block mt-1">الحجم الأقصى المسموح به 50 ميغابايت</span>
               </div>
+
+              <StlViewer analysis={stlAnalysis} />
+              {stlAnalysis && (
+                <div className="grid grid-cols-3 gap-2 text-center p-3 rounded-xl bg-cyber-cyan/5 border border-cyber-cyan/20">
+                  <div>
+                    <span className="text-[10px] text-gray-400 block">الحجم الفعلي</span>
+                    <span className="font-mono font-bold text-cyber-cyan">{stlAnalysis.volumeCm3} cm³</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-gray-400 block">الوزن التقديري</span>
+                    <span className="font-mono font-bold text-white">{weight} غ</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-gray-400 block">الوقت التقديري</span>
+                    <span className="font-mono font-bold text-laser-amber">{stlAnalysis.estimatedMinutes} دقيقة</span>
+                  </div>
+                </div>
+              )}
             </div>
           </GlassCard>
         </div>
@@ -263,13 +316,70 @@ export default function OrderService() {
                 <span className="text-[9px] text-gray-600 block mt-1">التقديرات خاضعة لمراجعة واعتماد المهندس المشرف.</span>
               </div>
 
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <label className="block text-gray-400 font-semibold mb-1">اسم العميل</label>
+                  <input
+                    type="text"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="الاسم الكامل"
+                    className="w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-gray-400 font-semibold mb-1">رقم الهاتف</label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="0550 00 00 00"
+                    className="w-full text-left"
+                  />
+                </div>
+              </div>
+
               <button 
-                onClick={() => alert("تم إرسال بروتوكول طلب التصنيع بنجاح إلى مهندس المختبر.")}
-                className="w-full bg-laser-amber text-white font-bold p-3 rounded-xl hover:bg-laser-amber/90 transition-colors shadow-lg cursor-pointer flex items-center justify-center gap-2 text-xs"
+                disabled={submitting}
+                onClick={async () => {
+                  setSubmitting(true);
+                  try {
+                    const res = await fetch("/api/erp/fablab-orders", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        customerName,
+                        customerPhone,
+                        service,
+                        material,
+                        infill,
+                        qty,
+                        dimensions,
+                        fileName: fileName || "model.stl",
+                        estimatedPrice: calculateEstimate(),
+                      }),
+                    });
+                    if (res.ok) {
+                      const data = (await res.json()) as { order: { id: string } };
+                      setSubmittedOrderId(data.order.id);
+                    }
+                  } finally {
+                    setSubmitting(false);
+                  }
+                }}
+                className="w-full bg-laser-amber text-white font-bold p-3 rounded-xl hover:bg-laser-amber/90 disabled:opacity-60 transition-colors shadow-lg cursor-pointer flex items-center justify-center gap-2 text-xs"
               >
                 <ShieldCheck className="w-4 h-4" />
-                إرسال بروتوكول الطلب للتصنيع
+                {submitting ? "جاري إرسال الطلب..." : "إرسال بروتوكول الطلب للتصنيع"}
               </button>
+
+              {submittedOrderId && (
+                <div className="p-3 rounded-xl border border-emerald-glow/40 bg-emerald-glow/10 text-emerald-glow text-xs text-center">
+                  تم استلام طلبك بنجاح! رقم المتابعة:{" "}
+                  <span className="font-mono font-bold">{submittedOrderId}</span>
+                </div>
+              )}
             </div>
           </GlassCard>
 

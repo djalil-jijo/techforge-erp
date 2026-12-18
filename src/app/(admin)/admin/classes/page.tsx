@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { StatCard } from "@/components/ui/StatCard";
-import { BookOpen, MapPin, Landmark, Cpu, Layers } from "lucide-react";
+import { Landmark } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ClassRoom {

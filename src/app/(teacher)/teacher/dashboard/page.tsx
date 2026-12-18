@@ -3,11 +3,8 @@
 import React from "react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import {
-  LayoutDashboard,
-  Cpu,
   CheckSquare,
   Award,
-  FileText,
   Calendar,
   TrendingUp,
   AlertCircle,

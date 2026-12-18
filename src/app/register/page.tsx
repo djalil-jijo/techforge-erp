@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { User, Mail, Phone, BookOpen, CheckCircle2, ChevronRight, ChevronLeft, Sparkles } from "lucide-react";
+import { User, Mail, Phone, CheckCircle2, ChevronRight, ChevronLeft, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function Register() {

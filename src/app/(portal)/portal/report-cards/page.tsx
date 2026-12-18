@@ -2,7 +2,7 @@
 
 import React from "react";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { ScrollText, Download, Award, Star } from "lucide-react";
+import { ScrollText, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const REPORT_CARDS = [

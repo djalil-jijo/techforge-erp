@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { Award, ShieldCheck, Save } from "lucide-react";
+import { ShieldCheck, Save } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface SkillGrade {

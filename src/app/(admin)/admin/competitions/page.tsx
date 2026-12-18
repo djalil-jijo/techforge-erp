@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { StatCard } from "@/components/ui/StatCard";
-import { Award, Trophy, Users, Star, Plus } from "lucide-react";
+import { Award, Trophy, Users, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Competition {

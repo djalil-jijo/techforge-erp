@@ -6,11 +6,9 @@ import {
   ShoppingCart,
   Search,
   Filter,
-  ArrowRight,
   Star,
   Package,
   Sparkles,
-  Tag,
 } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { PRODUCTS, CATEGORIES, formatPrice, ProductCategory } from "@/lib/shopData";

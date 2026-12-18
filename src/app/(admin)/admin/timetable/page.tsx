@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { StatCard } from "@/components/ui/StatCard";
-import { Calendar, AlertOctagon, HelpCircle, RefreshCw, Cpu, Layers } from "lucide-react";
+import { Calendar, AlertOctagon, RefreshCw, Cpu } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Slot {
@@ -64,7 +64,7 @@ const MOCK_SLOTS: Slot[] = [
 ];
 
 export default function TimetableScheduler() {
-  const [slots, setSlots] = useState<Slot[]>(MOCK_SLOTS);
+  const [slots] = useState<Slot[]>(MOCK_SLOTS);
   const [scanStatus, setScanStatus] = useState<"idle" | "scanning" | "done">("idle");
 
   const runConflictScan = () => {

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
@@ -21,11 +21,25 @@ import {
   LogOut,
   ShoppingBag,
   ShoppingCart,
+  Briefcase,
+  Truck,
+  Receipt,
+  Printer,
+  History,
+  Settings,
+  Cpu,
 } from "lucide-react";
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
+  };
 
   const adminMenuItems = [
     {
@@ -119,6 +133,55 @@ export function Sidebar() {
       color: "hover:text-neon-purple hover:border-neon-purple/30",
       activeColor: "text-neon-purple border-neon-purple/45 bg-neon-purple/5",
     },
+    {
+      name: "الموارد البشرية والرواتب",
+      icon: Briefcase,
+      path: "/admin/hr",
+      color: "hover:text-cyber-cyan hover:border-cyber-cyan/30",
+      activeColor: "text-cyber-cyan border-cyber-cyan/45 bg-cyber-cyan/5",
+    },
+    {
+      name: "المشتريات والموردون",
+      icon: Truck,
+      path: "/admin/procurement",
+      color: "hover:text-laser-amber hover:border-laser-amber/30",
+      activeColor: "text-laser-amber border-laser-amber/45 bg-laser-amber/5",
+    },
+    {
+      name: "الفوترة والمحاسبة",
+      icon: Receipt,
+      path: "/admin/accounting",
+      color: "hover:text-emerald-glow hover:border-emerald-glow/30",
+      activeColor: "text-emerald-glow border-emerald-glow/45 bg-emerald-glow/5",
+    },
+    {
+      name: "طلبات التصنيع FabLab",
+      icon: Printer,
+      path: "/admin/fablab-orders",
+      color: "hover:text-laser-amber hover:border-laser-amber/30",
+      activeColor: "text-laser-amber border-laser-amber/45 bg-laser-amber/5",
+    },
+    {
+      name: "مراقبة الآلات والصيانة",
+      icon: Cpu,
+      path: "/admin/machines",
+      color: "hover:text-cyber-cyan hover:border-cyber-cyan/30",
+      activeColor: "text-cyber-cyan border-cyber-cyan/45 bg-cyber-cyan/5",
+    },
+    {
+      name: "سجل التدقيق",
+      icon: History,
+      path: "/admin/audit-logs",
+      color: "hover:text-neon-purple hover:border-neon-purple/30",
+      activeColor: "text-neon-purple border-neon-purple/45 bg-neon-purple/5",
+    },
+    {
+      name: "إعدادات النظام",
+      icon: Settings,
+      path: "/admin/settings",
+      color: "hover:text-cyber-cyan hover:border-cyber-cyan/30",
+      activeColor: "text-cyber-cyan border-cyber-cyan/45 bg-cyber-cyan/5",
+    },
   ];
 
   return (
@@ -178,8 +241,9 @@ export function Sidebar() {
       {/* Footer */}
       <div className="border-t border-obsidian-800 p-4">
         <button
+          onClick={handleLogout}
           className={cn(
-            "w-full flex items-center gap-3 px-4 py-3 rounded-lg border",
+            "w-full flex items-center gap-3 px-4 py-3 rounded-lg border cursor-pointer",
             "text-neon-red border-neon-red/30 hover:bg-neon-red/5 transition-all"
           )}
         >
